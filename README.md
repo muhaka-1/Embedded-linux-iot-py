@@ -1,102 +1,80 @@
-# edu-embedded-linux
+## edu-embedded-linux
+In this tutorial we use typer, more common in older system is argparse and I recomment you explore same path with argparse instead.
 
-## Reset fingerprint (if needed)
+Typer
+Argparse
 
-```
-ssh-keygen -R "[localhost]:2225"
-```
-
-## Connect
-
-```bash
-cd ~
-cd ws
-git clone https://github.com/miwashi-edu/edu-embedded-linux.git
-cd edu-embedded-linux
-./start-iotnet.sh # If not started already
-docker compose up -d --build
+## Connect by SSH to your dev machine
+ssh-keygen -R "[localhost]:2225" # If needing to reset when changing machine
 ssh -p 2225 dev@localhost #password dev
-```
+
 ## Prepare (only once)
+Check hello command is working, when it is then continue.
 
-```bash
-sudo apt-get update
-sudo apt-get install curl
-mkdir -p $HOME/.local/bin
-echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
-source ~/.bashrc
-curl -LsSf https://astral.sh/uv/install.sh | sh
-git config --global init.defaultBranch main
-git config --global user.name "Your Name"
-git config --global user.email "you@example.com"
-cd ~
-mkdir ws
-cd ws
-mkdir iot
-cd iot
-git init
-echo "# iot" > README.md
-git add .
-git commit -m "Initial commit"
-```
+    cd ~
+    cd ws
+    cd iot
+    > ./src/iot/__init__.py # Empty __init__.py
+    git add .
+    git commit -m "level-1"
 
 ## Instructions
+    cd ~
+    cd ws
+    cd iot
+    touch ./src/iot/main.py
+    touch ./src/iot/__main__.py
+    
 
-```bash
-cd ~
-cd ws
-cd iot
-mkdir src
-mkdir ./src/iot
-touch ./src/iot/__init__.py
-```
+## cat > main.py
+    cat > ./src/iot/main.py << EOF
+    import typer
+    
+    app = typer.Typer()
+    
+    def hello() -> str:
+        return "Hello from iot!"
+    
+    @app.command()
+    def greet(name: str = typer.Argument("World", help="Name to greet")):
+        """Greet someone by name."""
+        print(f"Hello, {name}!")
+    
+    @app.command()
+    def version():
+        """Show the current version."""
+        print("iot version 0.2.0")
+    
+    if __name__ == "__main__":
+        app()
+    EOF
 
-
-### pyproject.toml
-
-```bash
-cat > pyproject.toml << EOF
-[project]
-name = "iot"
-version = "0.1.0"
-description = "Add your description here"
-readme = "README.md"
-authors = [
-    { name = "IoT dev", email = "iot@example.com" }
-]
-requires-python = ">=3.11"
-dependencies = []
-
-[project.scripts]
-hello = "iot:hello"
-
-[tool.uv.sources]
-
-[build-system]
-requires = ["uv_build>=0.10.4,<0.11.0"]
-build-backend = "uv_build"
-EOF
-```
-
-### init.py
-
-```bash
-cat > ./src/iot/__init__.py << EOF
-def hello() -> str:
-    return "Hello from iot!"
-EOF
-```
-
-## Instructions
-
-```bash
-pip install . --break-system-packages
-hello
-```
-
+## cat > __main__.py       
+    cat > ./src/iot/__main__.py << EOF
+    from iot.main import app
+    
+    if __name__ == "__main__":
+        app()
+    EOF
+    
+## pyproject.toml
+### Dependencies
+    dependencies = [
+        "typer>=0.12.0"
+    ]
+### Scripts
+    [project.scripts]
+    iot = "iot.main:app"
+    
+## Install it
+    pip install . --break-system-packages
+    
+## Test it
+    iot --help
+    iot greet
+    iot greet Alice
+    iot version
+    
 ## Start over
-
-```bash
-git reset --hard
-git clean -df
-```
+    git reset --hard
+    git clean -df
